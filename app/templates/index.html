@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Zero-Day XAI{% endblock %}
+
+{% block content %}
+
+<!-- Hero section -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100 p-4">
+      <div class="d-flex align-items-start gap-3">
+        <div style="background:#eff4ff; border-radius:12px; padding:14px;">
+          <i class="bi bi-shield-exclamation fs-2 text-primary"></i>
+        </div>
+        <div>
+          <h1 class="fs-4 fw-bold mb-1">Explainable Zero-Day Attack Detection</h1>
+          <p class="text-secondary mb-3">
+            An unsupervised anomaly detection system trained <strong>only on normal traffic</strong>.
+            Unknown attack patterns are detected as deviations from baseline — exactly how
+            zero-day detection works. Every detection is explained by SHAP.
+          </p>
+
+          <!-- Model status pill -->
+          {% if model_ready %}
+          <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2">
+            <i class="bi bi-check-circle-fill me-1"></i>Model Ready
+          </span>
+          {% else %}
+          <span class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 py-2">
+            <i class="bi bi-exclamation-circle-fill me-1"></i>Model Not Trained — Run train.py
+          </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Architecture quick-ref -->
+  <div class="col-lg-4">
+    <div class="card h-100 p-4">
+      <p class="section-title mb-3"><i class="bi bi-diagram-3"></i>Pipeline</p>
+      <div class="d-flex flex-column gap-2">
+        {% for step in [
+          ("1", "bi-database-fill", "Load KDD Cup 99"),
+          ("2", "bi-funnel-fill", "Preprocess & Scale"),
+          ("3", "bi-cpu-fill", "Train on Normal Only"),
+          ("4", "bi-search", "Detect Anomalies"),
+          ("5", "bi-lightbulb-fill", "Explain with SHAP"),
+        ] %}
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary rounded-circle" style="width:24px;height:24px;display:grid;place-items:center;">{{ step[0] }}</span>
+          <i class="bi {{ step[1] }} text-secondary small"></i>
+          <span class="small fw-medium">{{ step[2] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload section -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <p class="section-title"><i class="bi bi-cloud-upload"></i>Upload CSV for Analysis</p>
+      <p class="text-secondary small mb-3">
+        Upload a CSV with KDD Cup 99 features (41 columns). The model will detect anomalies
+        and generate SHAP explanations. <strong>Label column is optional.</strong>
+      </p>
+      <form action="/predict" method="POST" enctype="multipart/form-data" id="upload-form">
+        <div class="drop-zone mb-3" id="drop-zone" onclick="document.getElementById('file-input').click()">
+          <i class="bi bi-file-earmark-spreadsheet"></i>
+          <p class="mb-1 fw-semibold text-secondary" id="drop-text">Click or drag CSV here</p>
+          <p class="small text-muted mb-0">Supports KDD Cup 99 format • Max 16 MB</p>
+        </div>
+        <input type="file" id="file-input" name="file" accept=".csv" class="d-none"
+               onchange="handleFile(this)"/>
+        <button type="submit" class="btn btn-primary w-100" id="submit-btn" {% if not model_ready %}disabled{% endif %}>
+          <i class="bi bi-lightning-fill me-2"></i>Detect Anomalies
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <p class="section-title"><i class="bi bi-play-btn"></i>Quick Demo</p>
+        <p class="text-secondary small">
+          Don't have a CSV? Run the built-in demo on KDD Cup 99 attack samples.
+          The demo mixes 70% attack + 30% normal traffic to simulate a realistic
+          network environment.
+        </p>
+      </div>
+      <a href="/demo"
+         class="btn btn-outline-primary {% if not model_ready %}disabled{% endif %}"
+         onclick="showLoading()">
+        <i class="bi bi-play-circle me-2"></i>Run Built-in Demo
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- SHAP plots (pre-computed during training) -->
+{% if summary_plot or bar_plot %}
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <p class="section-title fs-5"><i class="bi bi-bar-chart-line"></i>Pre-computed SHAP Analysis</p>
+  </div>
+
+  {% if summary_plot %}
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <p class="fw-semibold mb-2 small text-uppercase text-secondary">
+        <i class="bi bi-dot-circle me-1 text-primary"></i>SHAP Summary Plot
+      </p>
+      <p class="text-muted small mb-2">
+        Each dot is one sample. Color = feature value. X-axis = SHAP impact on anomaly score.
+        Features to the right push predictions toward "Anomaly".
+      </p>
+      <img src="/static/plots/{{ summary_plot }}" class="plot-img" alt="SHAP Summary Plot"/>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if bar_plot %}
+  <div class="col-lg-6">
+    <div class="card p-3">
+      <p class="fw-semibold mb-2 small text-uppercase text-secondary">
+        <i class="bi bi-bar-chart me-1 text-danger"></i>Feature Importance
+      </p>
+      <p class="text-muted small mb-2">
+        Mean absolute SHAP value per feature — a model-agnostic ranking of which
+        network features matter most for zero-day detection.
+      </p>
+      <img src="/static/plots/{{ bar_plot }}" class="plot-img" alt="Feature Importance Bar Chart"/>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="card p-4 text-center mb-4" style="border: 2px dashed #e2e8f0;">
+  <i class="bi bi-bar-chart-line fs-1 text-muted mb-2"></i>
+  <p class="text-secondary">SHAP plots will appear here after training.</p>
+  <code class="small">python train.py</code>
+</div>
+{% endif %}
+
+<!-- Concept cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12"><p class="section-title fs-5"><i class="bi bi-book"></i>How It Works</p></div>
+  {% for icon, title, text in [
+    ("bi-incognito", "Zero-Day Detection",
+     "Model is trained only on normal traffic. Unknown attacks deviate from learnt patterns and are flagged without needing labelled attack data."),
+    ("bi-tree", "Isolation Forest",
+     "Anomalies are isolated in fewer random cuts than normal points. The anomaly score reflects how quickly a point was isolated."),
+    ("bi-lightning-charge", "SHAP Explanations",
+     "Shapley values from cooperative game theory quantify each feature's contribution to the anomaly score — making detections auditable."),
+  ] %}
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <i class="bi {{ icon }} fs-4 text-primary mb-2"></i>
+      <p class="fw-bold mb-1">{{ title }}</p>
+      <p class="text-secondary small mb-0">{{ text }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Live Single Record Prediction -->
+<div class="card p-4 mb-4">
+  <p class="section-title"><i class="bi bi-lightning-charge"></i>Live Single Record Prediction</p>
+  <p class="text-secondary small mb-3">
+    Fill in key network features below and get an <b>instant prediction</b> — no file upload needed.
+    Perfect for viva demonstrations. Uses the trained Isolation Forest + SHAP.
+  </p>
+  <div class="row g-2 mb-3" id="live-form">
+    {% for label, field, default in [
+      ("Duration (sec)", "duration", "0"),
+      ("Src Bytes", "src_bytes", "0"),
+      ("Dst Bytes", "dst_bytes", "0"),
+      ("Failed Logins", "num_failed_logins", "0"),
+      ("Root Shell (0/1)", "root_shell", "0"),
+      ("SYN Error Rate", "serror_rate", "0.0"),
+      ("Same Srv Rate", "same_srv_rate", "1.0"),
+      ("Count", "count", "1"),
+    ] %}
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-medium">{{ label }}</label>
+      <input type="number" class="form-control form-control-sm live-input"
+             data-field="{{ field }}" value="{{ default }}" step="any"/>
+    </div>
+    {% endfor %}
+  </div>
+  <button class="btn btn-warning fw-semibold px-4" onclick="runLivePredict()" {% if not model_ready %}disabled{% endif %}>
+    <i class="bi bi-lightning-fill me-2"></i>Predict Now
+  </button>
+
+  <!-- Result box -->
+  <div id="live-result" class="mt-3 d-none">
+    <div id="live-verdict" class="p-3 rounded mb-2"></div>
+    <ul id="live-reasons" class="small mb-0"></ul>
+  </div>
+</div>
+
+<!-- REST API reference -->
+<div class="card p-4 mb-4">
+  <p class="section-title"><i class="bi bi-braces"></i>REST API Reference</p>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="bg-light rounded p-3">
+        <code class="d-block text-success fw-bold small">GET /api/status</code>
+        <p class="small text-muted mb-0 mt-1">Health check — model readiness</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="bg-light rounded p-3">
+        <code class="d-block text-primary fw-bold small">POST /api/predict</code>
+        <p class="small text-muted mb-0 mt-1">Send CSV or JSON → get anomaly predictions</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="bg-light rounded p-3">
+        <code class="d-block text-warning fw-bold small">POST /predict</code>
+        <p class="small text-muted mb-0 mt-1">Upload CSV → full dashboard results</p>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3 p-3 bg-dark rounded">
+    <code class="text-success small">
+      curl -X POST http://localhost:5000/api/predict \<br/>
+      &nbsp;&nbsp;-F "file=@your_data.csv"
+    </code>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Drag-and-drop upload
+const zone = document.getElementById('drop-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) {
+    document.getElementById('file-input').files = e.dataTransfer.files;
+    handleFile({ files: [f] });
+  }
+});
+
+function handleFile(input) {
+  const f = input.files[0];
+  if (f) {
+    document.getElementById('drop-text').textContent = f.name;
+    zone.style.borderColor = 'var(--brand)';
+    zone.style.background = '#eff4ff';
+  }
+}
+
+// Show loading spinner on form submit
+document.getElementById('upload-form').addEventListener('submit', () => showLoading());
+
+function showLoading() {
+  document.getElementById('loading-overlay').classList.add('show');
+}
+
+async function runLivePredict() {
+  // Collect all field values
+  const inputs = document.querySelectorAll('.live-input');
+  const data = {};
+  inputs.forEach(inp => { data[inp.dataset.field] = parseFloat(inp.value) || 0; });
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Predicting...';
+
+  try {
+    const resp = await fetch('/live_predict', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    const result = await resp.json();
+
+    const box      = document.getElementById('live-result');
+    const verdict  = document.getElementById('live-verdict');
+    const reasonsEl= document.getElementById('live-reasons');
+
+    box.classList.remove('d-none');
+
+    const isAnomaly = result.label === 'Anomaly';
+    const bg  = isAnomaly ? '#FEF2F2' : '#F0FDF4';
+    const col = isAnomaly ? '#991B1B' : '#065F46';
+    const icon= isAnomaly ? '⚠️' : '✅';
+    const riskColor = result.risk_level==='HIGH'?'#DC2626': result.risk_level==='MEDIUM'?'#D97706':'#059669';
+
+    verdict.style.background = bg;
+    verdict.style.borderLeft = `4px solid ${col}`;
+    verdict.innerHTML = `
+      <strong style="color:${col};font-size:1.05rem;">${icon} ${result.label}</strong>
+      <span class="ms-3 badge" style="background:${riskColor};color:white;">${result.risk_level} RISK</span>
+      <div class="mt-1 small text-secondary">Anomaly Score: <strong>${result.score_pct}%</strong></div>
+    `;
+
+    reasonsEl.innerHTML = '';
+    (result.reasons || []).forEach(r => {
+      const li = document.createElement('li');
+      li.textContent = r;
+      reasonsEl.appendChild(li);
+    });
+
+    if (result.error) {
+      verdict.style.background = '#FEF9C3';
+      verdict.innerHTML = '⚠️ ' + result.error;
+    }
+  } catch(e) {
+    alert('Prediction failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-lightning-fill me-2"></i>Predict Now';
+  }
+}
+</script>
+{% endblock %}

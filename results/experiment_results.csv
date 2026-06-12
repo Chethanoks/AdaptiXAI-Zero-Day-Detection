@@ -1,0 +1,7 @@
+Dataset,Method,Precision,Recall,F1,FPR
+KDD Cup 99,Isolation Forest (Fixed Threshold),0.9739,0.822,0.8915,0.0733
+KDD Cup 99,IF + Adaptive Threshold (AdaptiXAI),1.0,0.248,0.3974,0.0
+KDD Cup 99,Dual-Model Consensus (AdaptiXAI Full),1.0,0.454,0.6245,0.0
+UNSW-NB15,Isolation Forest (Fixed Threshold),1.0,0.9725,0.9861,0.0
+UNSW-NB15,IF + Adaptive Threshold (AdaptiXAI),1.0,0.0175,0.0344,0.0
+UNSW-NB15,Dual-Model Consensus (AdaptiXAI Full),0.995,0.995,0.995,0.0167

@@ -1,0 +1,96 @@
+2026-06-12 13:57:31 | INFO     | app                       | Loading models …
+2026-06-12 13:57:31 | INFO     | model.isolation_forest    | Loaded Isolation Forest from D:\XAI2\zero_day_xai\model\isolation_forest.pkl
+2026-06-12 13:57:31 | INFO     | app                       | Building SHAP KernelExplainer from saved model + background …
+2026-06-12 13:57:31 | INFO     | xai.explainer             | Building SHAP KernelExplainer with background size=200
+2026-06-12 14:00:17 | INFO     | app                       | Loading models …
+2026-06-12 14:00:17 | INFO     | model.isolation_forest    | Loaded Isolation Forest from D:\XAI2\zero_day_xai\model\isolation_forest.pkl
+2026-06-12 14:00:17 | INFO     | app                       | Building SHAP KernelExplainer from saved model + background …
+2026-06-12 14:00:17 | INFO     | xai.explainer             | Building SHAP KernelExplainer with background size=200
+2026-06-12 14:01:27 | INFO     | train                     | ============================================================
+2026-06-12 14:01:27 | INFO     | train                     |   Zero-Day XAI — Training Pipeline
+2026-06-12 14:01:27 | INFO     | train                     | ============================================================
+2026-06-12 14:01:27 | INFO     | train                     | [1/6] Loading dataset …
+2026-06-12 14:01:27 | INFO     | train                     | Real KDD Cup 99 files detected — using kdd_train.csv + kdd_test.csv
+2026-06-12 14:01:27 | INFO     | preprocessing.data_loader | Loading real KDD Cup 99 train file …
+2026-06-12 14:01:27 | INFO     | preprocessing.data_loader | Train set: 125973 records | 42 features
+2026-06-12 14:01:27 | INFO     | preprocessing.data_loader | Loading real KDD Cup 99 test file …
+2026-06-12 14:01:27 | INFO     | preprocessing.data_loader | Test set : 22544 records | 42 features
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | No missing values detected.
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | No missing values detected.
+2026-06-12 14:01:27 | INFO     | train                     | [2/6] Missing values handled.
+2026-06-12 14:01:27 | INFO     | train                     | [3/6] Normal: 67343 records | Attack: 11299 records
+2026-06-12 14:01:27 | INFO     | train                     | Subsampled normal data to 20000 records for training.
+2026-06-12 14:01:27 | INFO     | train                     | [4/6] Fitting preprocessor and transforming normal data …
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | Numeric features  : 38
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | Categorical features: ['protocol_type', 'service', 'flag']
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | Total features after encoding: 72
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | Transformed shape: (20000, 72)
+2026-06-12 14:01:27 | INFO     | preprocessing.feature_engineering | Preprocessor saved to D:\XAI2\zero_day_xai\model\preprocessor.pkl
+2026-06-12 14:01:27 | INFO     | train                     | Training feature matrix shape: (20000, 72)
+2026-06-12 14:01:27 | INFO     | train                     | Feature names saved to D:\XAI2\zero_day_xai\model\feature_names.pkl
+2026-06-12 14:01:27 | INFO     | train                     | [5/6] Training Isolation Forest …
+2026-06-12 14:01:27 | INFO     | model.isolation_forest    | Training Isolation Forest — n_estimators=200, contamination=0.05
+2026-06-12 14:01:28 | INFO     | model.isolation_forest    | Isolation Forest training complete.
+2026-06-12 14:01:28 | INFO     | model.isolation_forest    | Model saved to D:\XAI2\zero_day_xai\model\isolation_forest.pkl
+2026-06-12 14:01:28 | INFO     | model.isolation_forest    | Decision threshold saved: -0.490565
+2026-06-12 14:01:28 | INFO     | train                     | [6/6] Building SHAP explainer and generating plots …
+2026-06-12 14:01:28 | INFO     | xai.explainer             | Building SHAP KernelExplainer with background size=300
+2026-06-12 14:01:30 | INFO     | xai.explainer             | SHAP explainer ready.
+2026-06-12 14:01:30 | INFO     | xai.explainer             | Computing SHAP values for 80 samples …
+2026-06-12 14:02:44 | INFO     | xai.explainer             | SHAP computation complete. Shape: (80, 72)
+2026-06-12 14:02:45 | INFO     | train                     | SHAP background sample saved to D:\XAI2\zero_day_xai\model\shap_background.pkl (300 rows)
+2026-06-12 14:02:45 | INFO     | train                     | ============================================================
+2026-06-12 14:02:45 | INFO     | train                     |   Training complete! Run: python predict.py
+2026-06-12 14:02:45 | INFO     | train                     |   Or start Flask app: python app/app.py
+2026-06-12 14:02:45 | INFO     | train                     | ============================================================
+2026-06-12 14:03:01 | INFO     | app                       | Loading models …
+2026-06-12 14:03:01 | INFO     | model.isolation_forest    | Loaded Isolation Forest from D:\XAI2\zero_day_xai\model\isolation_forest.pkl
+2026-06-12 14:03:01 | INFO     | app                       | Building SHAP KernelExplainer from saved model + background …
+2026-06-12 14:03:01 | INFO     | xai.explainer             | Building SHAP KernelExplainer with background size=300
+2026-06-12 14:03:04 | INFO     | xai.explainer             | SHAP explainer ready.
+2026-06-12 14:03:04 | INFO     | app                       | SHAP explainer ready.
+2026-06-12 14:03:04 | INFO     | xai.lime_explainer        | Building LIME TabularExplainer …
+2026-06-12 14:03:04 | INFO     | xai.lime_explainer        | LIME explainer ready.
+2026-06-12 14:03:04 | INFO     | app                       | LIME explainer ready.
+2026-06-12 14:03:04 | INFO     | app                       | UNSW-NB15 model loaded.
+2026-06-12 14:03:04 | INFO     | app                       | UNSW-NB15 preprocessor loaded.
+2026-06-12 14:03:04 | INFO     | app                       | All models loaded successfully.
+2026-06-12 14:03:04 | INFO     | app                       | Starting Flask app on http://127.0.0.1:5000
+2026-06-12 14:03:23 | INFO     | preprocessing.data_loader | Loading cached dataset from D:\XAI2\zero_day_xai\data\kddcup99_raw.csv
+2026-06-12 14:03:23 | INFO     | preprocessing.data_loader | Loaded 20000 records from cache
+2026-06-12 14:03:23 | INFO     | preprocessing.feature_engineering | No missing values detected.
+2026-06-12 14:03:23 | INFO     | app                       | Detected dataset type: kdd
+2026-06-12 14:03:23 | INFO     | app                       | Removed label column: label
+2026-06-12 14:03:23 | INFO     | preprocessing.feature_engineering | No missing values detected.
+2026-06-12 14:03:23 | INFO     | app                       | Using KDD Cup 99 preprocessor …
+2026-06-12 14:03:24 | INFO     | model.isolation_forest    | Prediction complete — Normal: 11 | Anomaly: 89
+2026-06-12 14:03:26 | INFO     | xai.lime_explainer        | Running LIME explanation (1000 perturbations) …
+2026-06-12 14:03:27 | INFO     | app                       | LIME + comparison plots generated.
+2026-06-12 14:03:27 | INFO     | app                       | Demo results stored with id=377f08ae-e275-4318-87d4-7ac42e930424
+2026-06-12 14:03:27 | INFO     | app                       | results_page called — result_id in session: 377f08ae-e275-4318-87d4-7ac42e930424
+2026-06-12 14:03:27 | INFO     | app                       | RESULT_STORE keys: ['377f08ae-e275-4318-87d4-7ac42e930424']
+2026-06-12 14:04:30 | INFO     | app                       | Loading models …
+2026-06-12 14:04:30 | INFO     | model.isolation_forest    | Loaded Isolation Forest from D:\XAI2\zero_day_xai\model\isolation_forest.pkl
+2026-06-12 14:04:30 | INFO     | app                       | Building SHAP KernelExplainer from saved model + background …
+2026-06-12 14:04:30 | INFO     | xai.explainer             | Building SHAP KernelExplainer with background size=300
+2026-06-12 14:04:32 | INFO     | xai.explainer             | SHAP explainer ready.
+2026-06-12 14:04:32 | INFO     | app                       | SHAP explainer ready.
+2026-06-12 14:04:32 | INFO     | xai.lime_explainer        | Building LIME TabularExplainer …
+2026-06-12 14:04:32 | INFO     | xai.lime_explainer        | LIME explainer ready.
+2026-06-12 14:04:32 | INFO     | app                       | LIME explainer ready.
+2026-06-12 14:04:32 | INFO     | app                       | UNSW-NB15 model loaded.
+2026-06-12 14:04:32 | INFO     | app                       | UNSW-NB15 preprocessor loaded.
+2026-06-12 14:04:32 | INFO     | app                       | All models loaded successfully.
+2026-06-12 14:04:32 | INFO     | app                       | Starting Flask app on http://127.0.0.1:5000
+2026-06-12 14:05:24 | INFO     | app                       | Uploaded CSV: 20000 rows, 42 columns
+2026-06-12 14:05:24 | INFO     | app                       | Detected dataset type: kdd
+2026-06-12 14:05:24 | INFO     | app                       | Removed label column: label
+2026-06-12 14:05:24 | INFO     | app                       | Large file sampled to 300 rows.
+2026-06-12 14:05:24 | INFO     | preprocessing.feature_engineering | No missing values detected.
+2026-06-12 14:05:24 | INFO     | app                       | Using KDD Cup 99 preprocessor …
+2026-06-12 14:05:24 | INFO     | model.isolation_forest    | Prediction complete — Normal: 90 | Anomaly: 210
+2026-06-12 14:05:27 | INFO     | xai.lime_explainer        | Running LIME explanation (1000 perturbations) …
+2026-06-12 14:05:28 | INFO     | app                       | LIME + comparison plots generated.
+2026-06-12 14:05:28 | INFO     | app                       | Results stored with id=ba6515f1-a0a4-411e-8c7c-06033b9acc6c
+2026-06-12 14:05:28 | INFO     | app                       | results_page called — result_id in session: ba6515f1-a0a4-411e-8c7c-06033b9acc6c
+2026-06-12 14:05:28 | INFO     | app                       | RESULT_STORE keys: ['ba6515f1-a0a4-411e-8c7c-06033b9acc6c']
